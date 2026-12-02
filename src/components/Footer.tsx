@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { RouteSlug, SHOW_PLAYGROUND } from '../routes';
 
 interface FooterProps {
@@ -5,8 +6,39 @@ interface FooterProps {
 }
 
 export function Footer({ onNavigate }: FooterProps) {
+  const ref = useRef<HTMLElement>(null);
+
+  // Footer rises into place as it scrolls in (Framer scroll transform: y -500 -> 0 over the footer's own height)
+  useEffect(() => {
+    const footer = ref.current;
+    if (!footer || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let frame = 0;
+    const lift = () => {
+      frame = 0;
+      footer.style.transform = '';
+      const { top, height } = footer.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (window.innerHeight - top) / height));
+      footer.style.transform = p < 1 ? `translateY(${-500 * (1 - p)}px)` : '';
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(lift);
+    };
+    const resize = new ResizeObserver(queue);
+    resize.observe(document.body);
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    lift();
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      window.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+      footer.style.transform = '';
+    };
+  }, []);
+
   return (
-    <footer id="contact" className="footer">
+    <footer id="contact" className="footer" ref={ref}>
       <div className="footer-top">
         <div className="footer-left">
           <p className="eyebrow">Contact</p>
