@@ -1,5 +1,4 @@
-import { useEffect, useRef } from 'react';
-import { RouteSlug, SHOW_PLAYGROUND } from '../routes';
+import { routeToPath, RouteSlug, SHOW_PLAYGROUND } from '../routes';
 
 interface AboutPageProps {
   onNavigate: (slug: RouteSlug, hash?: string) => void;
@@ -56,46 +55,91 @@ const PRINCIPLES = [
   },
 ];
 
-const EXPERIENCE = [
+interface ExperienceEntry {
+  start: string;
+  startLabel: string;
+  end: string;
+  endLabel: string;
+  employment: string;
+  company: string;
+  role: string;
+  summary: string;
+  metrics?: string[];
+  caseStudies?: { title: string; route: RouteSlug }[];
+  caseStudyPending?: boolean;
+}
+
+const EXPERIENCE: ExperienceEntry[] = [
+  {
+    start: '2026-06',
+    startLabel: 'Jun 2026',
+    end: '2026-11',
+    endLabel: 'Nov 2026',
+    employment: 'Founding team',
+    company: '1000XDev',
+    role: 'Product Designer · AI shopping assistant (Save8)',
+    summary:
+      'Designed Save8 from zero to launch with the founders. Turned raw LLM output into a conversational shopping interface that compares deals in real time and matches each purchase with the best bank offer, reward or card.',
+    metrics: ['0 → 1 launch with the founders', 'AI / LLM interface'],
+    caseStudyPending: true,
+  },
   {
     start: '2024-07',
     startLabel: 'Jul 2024',
     end: '2025-12',
     endLabel: 'Dec 2025',
+    employment: 'Full-time',
     company: 'SaveIN',
-    role: 'UI UX Designer',
+    role: 'UI/UX Designer · Healthcare & lending fintech',
     summary:
-      'Designed end-to-end healthcare fintech and consumer wellness journeys across welUp, Full Body Test booking, and AI Report Analysis.',
+      'Redesigned the blood test booking, doctor consultation and loan journeys across welUp and SaveIN, and built a self-assisted journey so users could solve problems without calling support.',
+    metrics: [
+      'Bookings 5.4% → 32%',
+      'Consultations 6% → 24%',
+      'Loan conversion 23% → 28% (+₹1 crore per month)',
+      'Support tickets 35% → 22%',
+    ],
+    caseStudies: [
+      { title: 'Full Body Test', route: 'full-body-test' },
+      { title: 'AI Report Analysis', route: 'ai-report-analysis' },
+      { title: 'welUp', route: 'welup' },
+    ],
   },
   {
     start: '2023-11',
     startLabel: 'Nov 2023',
     end: '2023-12',
     endLabel: 'Dec 2023',
+    employment: 'Internship',
     company: 'Betterway',
     role: 'Product Design Intern',
     summary:
-      'Simplified core onboarding and everyday product flows with rapid prototyping and user feedback.',
+      'Designed mobile-first, responsive appointment booking screens and web pages, working with developers and product managers to fit business goals and technical limits.',
   },
   {
     start: '2023-07',
     startLabel: 'Jul 2023',
     end: '2023-09',
-    endLabel: 'Sept 2023',
+    endLabel: 'Sep 2023',
+    employment: 'Internship',
     company: 'Atmana',
-    role: 'UI UX Design Intern',
+    role: 'UI/UX Design Intern · BlockerX & Zenze',
     summary:
-      'Crafted intuitive mobile interfaces, interactive prototypes, and reusable UI components.',
+      'Fixed the onboarding problems that held back BlockerX conversion, then led the full design of the Zenze focus app, including a scalable design system of reusable components.',
+    metrics: ['BlockerX onboarding conversion +6%'],
+    caseStudies: [{ title: 'Zenze', route: 'zenze' }],
   },
   {
     start: '2022-06',
     startLabel: 'Jun 2022',
     end: '2023-04',
     endLabel: 'Apr 2023',
+    employment: 'Internship · 11 mo',
     company: 'Bobble AI',
     role: 'Product Design Intern',
     summary:
-      'Contributed to high-scale consumer mobile experiences, visual explorations, and interaction patterns.',
+      'Turned user surveys and interviews into an interactive onboarding tutorial, designed a live FIFA 2022 scoreboard widget used by thousands during the tournament, and created the Bobble Coins reward system the app still uses.',
+    metrics: ['Onboarding retention +12%'],
   },
 ];
 
@@ -117,9 +161,10 @@ const TOOLKIT = [
   {
     group: 'Domains',
     items: [
-      'Healthcare Fintech',
+      'Healthcare',
+      'Fintech',
       'Consumer Mobile Apps',
-      'Self-Assisted Journeys',
+      'Self-Assisted Loan Journey',
       'Conversion & Funnel UX',
       'Accessible Systems',
     ],
@@ -127,83 +172,12 @@ const TOOLKIT = [
 ];
 
 export function AboutPage({ onNavigate }: AboutPageProps) {
-  const dimsRef = useRef<HTMLSpanElement>(null);
-  const expTlRef = useRef<HTMLOListElement>(null);
-
-  useEffect(() => {
-    const dims = dimsRef.current;
-    if (!dims || !dims.parentElement) return;
-
-    const ro = new ResizeObserver(([e]) => {
-      dims.textContent = `${Math.round(e.contentRect.width)} × ${Math.round(e.contentRect.height)}`;
-    });
-    ro.observe(dims.parentElement);
-    return () => ro.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const tl = expTlRef.current;
-    if (!tl) return;
-
-    let rafId = 0;
-
-    const updateTimeline = () => {
-      const items = Array.from(tl.querySelectorAll<HTMLLIElement>('li'));
-      if (items.length < 2) return;
-
-      const tlRect = tl.getBoundingClientRect();
-      const firstDotY = 9.5;
-      const lastItem = items[items.length - 1];
-      const lastDotY = lastItem.offsetTop + 9.5;
-      const maxSpan = Math.max(1, lastDotY - firstDotY);
-
-      const triggerY = window.innerHeight * 0.56;
-      const rawTravel = triggerY - (tlRect.top + firstDotY);
-      const clampedTravel = Math.max(0, Math.min(maxSpan, rawTravel));
-
-      tl.style.setProperty('--tl-start', `${firstDotY}px`);
-      tl.style.setProperty('--tl-span', `${maxSpan}px`);
-      tl.style.setProperty('--tl-fill', `${clampedTravel.toFixed(1)}px`);
-
-      let currentIdx = 0;
-      items.forEach((item, idx) => {
-        const dotOffset = item.offsetTop + 9.5 - firstDotY;
-        const reached = idx === 0 || clampedTravel >= dotOffset - 2;
-        if (reached) currentIdx = idx;
-        item.classList.toggle('is-reached', reached);
-      });
-
-      items.forEach((item, idx) => {
-        item.classList.toggle('is-current', idx === currentIdx);
-      });
-    };
-
-    const onScrollOrResize = () => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(updateTimeline);
-    };
-
-    updateTimeline();
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize);
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
-    };
-  }, []);
-
   return (
     <main className="about">
       <section className="about-hero">
         <div className="about-hero-inner">
           <div className="sel-frame">
             <div className="sel-move">
-              <div className="frame-bar">
-                <p className="frame-name" aria-hidden="true">
-                  siddharth.png
-                </p>
-              </div>
               <div className="sel-box">
                 <img
                   src="https://framerusercontent.com/images/N9bWljoY20GYniOOS6CduLxHw10.png?scale-down-to=1024"
@@ -217,7 +191,6 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 <span className="h tr"></span>
                 <span className="h bl"></span>
                 <span className="h br"></span>
-                <span ref={dimsRef} className="dims" data-dims aria-hidden="true"></span>
               </div>
             </div>
           </div>
@@ -316,21 +289,49 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
         </section>
 
-        <section className="about-sec">
-          <h2>Experience</h2>
-          <ol ref={expTlRef} className="tl tl-scroll sec-body">
-            {EXPERIENCE.map((item, idx) => (
-              <li
-                key={`${item.company}-${item.start}`}
-                className={idx === 0 ? 'is-reached' : undefined}
-              >
-                <span className="tl-date">
-                  <time dateTime={item.start}>{item.startLabel}</time> –{' '}
-                  <time dateTime={item.end}>{item.endLabel}</time>
-                </span>
-                <h3>{item.company}</h3>
-                <p className="tl-role">{item.role}</p>
-                <p className="tl-summary">{item.summary}</p>
+        <section className="about-sec about-experience" aria-labelledby="experience-heading">
+          <h2 id="experience-heading">Experience</h2>
+          <ol className="experience-list" role="list">
+            {EXPERIENCE.map((item) => (
+              <li key={`${item.company}-${item.start}`} className="experience-entry">
+                <div className="experience-meta">
+                  <p className="experience-dates">
+                    <time dateTime={item.start}>{item.startLabel}</time> –{' '}
+                    <time dateTime={item.end}>{item.endLabel}</time>
+                  </p>
+                  <p>{item.employment}</p>
+                </div>
+                <div className="experience-details">
+                  <h3>{item.company}</h3>
+                  <p className="experience-role">{item.role}</p>
+                  <p>{item.summary}</p>
+                  {item.metrics && (
+                    <ul className="experience-metrics" role="list">
+                      {item.metrics.map((metric) => <li key={metric}>{metric}</li>)}
+                    </ul>
+                  )}
+                  {item.caseStudies && (
+                    <div className="experience-studies">
+                      <span>{item.caseStudies.length === 1 ? 'Case study' : 'Case studies'}</span>
+                      {item.caseStudies.map(({ title, route }) => (
+                        <a
+                          key={route}
+                          href={routeToPath(route)}
+                          onClick={(event) => {
+                            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                            event.preventDefault();
+                            onNavigate(route);
+                          }}
+                        >
+                          {title}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                  {item.caseStudyPending && (
+                    <p className="experience-studies">Case study coming soon</p>
+                  )}
+                </div>
               </li>
             ))}
           </ol>
