@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react';
 import { routeToPath, RouteSlug, SHOW_PLAYGROUND } from '../routes';
 
 interface AboutPageProps {
@@ -102,7 +103,6 @@ const EXPERIENCE: ExperienceEntry[] = [
     caseStudies: [
       { title: 'Full Body Test', route: 'full-body-test' },
       { title: 'AI Report Analysis', route: 'ai-report-analysis' },
-      { title: 'welUp', route: 'welup' },
     ],
   },
   {
@@ -172,6 +172,56 @@ const TOOLKIT = [
 ];
 
 export function AboutPage({ onNavigate }: AboutPageProps) {
+  const expTlRef = useRef<HTMLOListElement>(null);
+
+  // Fill the timeline line in orange as the reader scrolls past each role.
+  useEffect(() => {
+    const tl = expTlRef.current;
+    if (!tl) return;
+
+    let rafId = 0;
+
+    const updateTimeline = () => {
+      const items = Array.from(tl.querySelectorAll<HTMLLIElement>(':scope > li'));
+      if (items.length < 2) return;
+
+      const tlRect = tl.getBoundingClientRect();
+      const firstDotY = 9.5;
+      const lastDotY = items[items.length - 1].offsetTop + 9.5;
+      const maxSpan = Math.max(1, lastDotY - firstDotY);
+
+      const triggerY = window.innerHeight * 0.56;
+      const rawTravel = triggerY - (tlRect.top + firstDotY);
+      const clampedTravel = Math.max(0, Math.min(maxSpan, rawTravel));
+
+      tl.style.setProperty('--tl-start', `${firstDotY}px`);
+      tl.style.setProperty('--tl-fill', `${clampedTravel.toFixed(1)}px`);
+
+      let currentIdx = 0;
+      items.forEach((item, idx) => {
+        const dotOffset = item.offsetTop + 9.5 - firstDotY;
+        const reached = idx === 0 || clampedTravel >= dotOffset - 2;
+        if (reached) currentIdx = idx;
+        item.classList.toggle('is-reached', reached);
+      });
+      items.forEach((item, idx) => item.classList.toggle('is-current', idx === currentIdx));
+    };
+
+    const onScrollOrResize = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(updateTimeline);
+    };
+
+    updateTimeline();
+    window.addEventListener('scroll', onScrollOrResize, { passive: true });
+    window.addEventListener('resize', onScrollOrResize);
+    return () => {
+      cancelAnimationFrame(rafId);
+      window.removeEventListener('scroll', onScrollOrResize);
+      window.removeEventListener('resize', onScrollOrResize);
+    };
+  }, []);
+
   return (
     <main className="about">
       <section className="about-hero">
@@ -289,22 +339,23 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
         </section>
 
-        <section className="about-sec about-experience" aria-labelledby="experience-heading">
+        <section className="about-sec" aria-labelledby="experience-heading">
           <h2 id="experience-heading">Experience</h2>
-          <ol className="experience-list" role="list">
-            {EXPERIENCE.map((item) => (
-              <li key={`${item.company}-${item.start}`} className="experience-entry">
-                <div className="experience-meta">
-                  <p className="experience-dates">
-                    <time dateTime={item.start}>{item.startLabel}</time> –{' '}
-                    <time dateTime={item.end}>{item.endLabel}</time>
-                  </p>
-                  <p>{item.employment}</p>
-                </div>
-                <div className="experience-details">
-                  <h3>{item.company}</h3>
-                  <p className="experience-role">{item.role}</p>
-                  <p>{item.summary}</p>
+          <ol ref={expTlRef} className="tl tl-scroll sec-body">
+            {EXPERIENCE.map((item, idx) => (
+              <li
+                key={`${item.company}-${item.start}`}
+                className={idx === 0 ? 'is-reached' : undefined}
+              >
+                <span className="tl-date">
+                  <time dateTime={item.start}>{item.startLabel}</time> –{' '}
+                  <time dateTime={item.end}>{item.endLabel}</time>
+                  <span className="tl-type"> · {item.employment}</span>
+                </span>
+                <h3>{item.company}</h3>
+                <p className="tl-role">{item.role}</p>
+                <p className="tl-summary">{item.summary}</p>
+                <div className="tl-extra">
                   {item.metrics && (
                     <ul className="experience-metrics" role="list">
                       {item.metrics.map((metric) => <li key={metric}>{metric}</li>)}

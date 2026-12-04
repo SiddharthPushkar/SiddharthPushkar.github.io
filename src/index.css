@@ -371,39 +371,37 @@ main{position:relative;z-index:2;background:#fff}
 .principle-row h3{font:700 19px/1.35 Manrope,sans-serif;color:var(--ink)}
 .principle-row p{margin-top:6px;font:400 16px/1.6 Inter,sans-serif;color:#525252}
 
-/* Experience */
-.about-sec.about-experience{display:block}
-.about-experience h2{position:static}
-.experience-list{margin-top:28px;list-style:none;border-top:1px solid #e5e5e5}
-.experience-entry{
-  display:grid;
-  grid-template-columns:minmax(144px,18%) minmax(0,1fr);
-  gap:28px;
-  align-items:start;
-  padding:26px 0;
-  border-bottom:1px solid #e5e5e5;
-}
-.experience-entry:last-child{padding-bottom:0;border-bottom:0}
-.experience-meta{display:grid;gap:4px;font:400 13px/1.45 Inter,sans-serif;color:#616161}
-.experience-dates{font-weight:500;font-variant-numeric:tabular-nums}
-.experience-details{display:grid;gap:7px;font:400 15px/1.55 Inter,sans-serif;color:#525252}
-.experience-details h3{font:700 24px/1.2 Manrope,sans-serif;color:var(--ink)}
-.experience-role{font-weight:500;color:#333}
-.experience-metrics,.experience-studies{display:flex;flex-wrap:wrap;gap:4px 14px;font:600 13px/1.5 Inter,sans-serif}
-.experience-metrics{list-style:none;color:#17643e}
-.experience-studies{color:#a13f0b}
-.experience-studies a{text-decoration:underline;text-underline-offset:3px}
-.experience-studies a:hover,.experience-studies a:focus-visible{color:var(--ink)}
-
-/* Education timeline */
+/* Timeline (Experience + Education): a line with a dot per role; on Experience the line fills orange on scroll */
 .tl{position:relative;list-style:none}
 .tl li{position:relative;padding:0 0 44px 32px}
 .tl li:last-child{padding-bottom:0}
 .tl li::after{content:"";position:absolute;left:0;top:9.5px;bottom:-9.5px;width:1.5px;background:#e3e3e3;pointer-events:none}
 .tl li:last-child::after{display:none}
 .tl li::before{content:"";position:absolute;left:-5.75px;top:3px;width:13px;height:13px;border-radius:50%;
-  background:#fff;border:2px solid #c4c4c4;box-sizing:border-box;z-index:2}
-.tl li:first-child::before{background:var(--orange);border-color:var(--orange)}
+  background:#fff;border:2px solid #c4c4c4;box-sizing:border-box;z-index:2;
+  transition:background-color .28s var(--ease),border-color .28s var(--ease),box-shadow .32s var(--ease),transform .35s var(--spring)}
+.tl li:first-child::before,.tl li.is-reached::before{background:var(--orange);border-color:var(--orange)}
+.tl li.is-current::before{background:var(--orange);border-color:var(--orange);transform:scale(1.18);
+  box-shadow:0 0 0 4.5px rgba(238,112,39,.2)}
+.tl-scroll{--tl-start:9.5px;--tl-fill:0px}
+.tl-scroll::before{content:"";position:absolute;left:0;top:var(--tl-start);width:1.5px;height:var(--tl-fill);
+  background:var(--orange);border-radius:999px;z-index:1;pointer-events:none}
+.tl-type{font-weight:400}
+.tl-scroll > li{padding-bottom:56px}
+.tl-scroll > li:last-child{padding-bottom:0}
+.tl-summary{margin-top:8px;max-width:56ch;font:400 15px/1.6 Inter,sans-serif;color:#525252}
+.tl-extra{display:flex;flex-direction:column;align-items:flex-start;gap:14px;margin-top:16px;max-width:60ch}
+.tl-extra:empty{display:none}
+/* results: quiet neutral chips instead of coloured text */
+.experience-metrics{display:flex;flex-wrap:wrap;gap:6px;list-style:none}
+.tl .experience-metrics li{padding:5px 10px;border-radius:999px;background:#f2f2f2;
+  font:500 12.5px/1.3 Inter,sans-serif;color:#3a3a3a;font-variant-numeric:tabular-nums}
+.tl .experience-metrics li::before,.tl .experience-metrics li::after{display:none}
+/* case-study links: one calm row, label muted, links in ink */
+.experience-studies{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;font:400 13.5px/1.5 Inter,sans-serif;color:#8a8a8a}
+.experience-studies a{font-weight:500;color:var(--ink);text-decoration:underline;text-decoration-color:#cfcfcf;
+  text-underline-offset:4px;transition:color .2s,text-decoration-color .2s}
+.experience-studies a:hover,.experience-studies a:focus-visible{color:#c2410c;text-decoration-color:var(--orange)}
 .tl-date{display:block;font:500 14px/1.4 Inter,sans-serif;color:#737373;font-variant-numeric:tabular-nums}
 .tl h3{margin-top:6px;font:600 22px/1.3 Manrope,sans-serif;color:var(--ink)}
 .tl-role{margin-top:4px;font:600 16px/1.45 Manrope,sans-serif;color:#333}
@@ -440,9 +438,6 @@ main{position:relative;z-index:2;background:#fff}
   .about-body{padding:0 16px 80px}
   .about-sec{grid-template-columns:1fr;gap:24px;padding:56px 0}
   .about-sec h2{position:static;font-size:26px}
-  .experience-list{margin-top:24px}
-  .experience-entry{grid-template-columns:minmax(0,1fr);gap:10px;padding:22px 0}
-  .experience-details h3{font-size:22px}
   .sec-lede{font-size:19px}
   .about-pillars{grid-template-columns:1fr}
   .about-toolkit{grid-template-columns:1fr;gap:28px}
