@@ -469,6 +469,8 @@ main{position:relative;z-index:2;background:#fff}
 .case-meta dd{margin-top:8px;font:500 15px/1.6 Manrope,sans-serif;color:var(--case-ink)}
 .case-fig{margin-top:40px}
 .case-fig img,.case-fig video{display:block;width:100%;height:auto;border-radius:20px}
+.case-fig.phone-clip{max-width:300px;margin-inline:auto}
+.case-fig.phone-clip video,.case-row .case-fig.phone-clip video{border-radius:13%/6.2%;background:#000}
 .case-fig figcaption{margin-top:12px;font:500 14px/1.4 Inter,sans-serif;color:var(--case-muted)}
 .case-hero{margin-top:56px}
 .case-sec{margin-top:128px}
