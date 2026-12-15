@@ -412,6 +412,19 @@ main{position:relative;z-index:2;background:#fff}
 .toolkit-col ul{margin-top:16px;display:grid;gap:12px}
 .toolkit-col li{font:500 16px/1.4 Manrope,sans-serif;color:var(--ink)}
 
+.about-toolkit-skills .toolkit-col li{display:flex;align-items:center;gap:12px}
+.about-toolkit-skills .toolkit-col li svg{flex:none;color:#737373}
+.about-toolkit-skills{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 48px}
+.about-tools{margin-top:56px;border-top:1px solid #ececec}
+.tools-row{display:grid;grid-template-columns:180px minmax(0,1fr);gap:24px;align-items:baseline;padding:20px 0;border-bottom:1px solid #ececec}
+.tools-row h3{font:600 14px/1.4 Inter,sans-serif;color:#737373}
+.tools-row ul{display:flex;flex-wrap:wrap;gap:10px}
+.tools-row li{display:inline-flex;align-items:center;gap:10px;padding:7px 16px 7px 8px;border-radius:999px;background:#fafafa;border:1px solid #ececec;font:500 15px/1.3 Manrope,sans-serif;color:var(--ink)}
+.toolkit-col h3{font:600 14px/1.4 Inter,sans-serif;color:#737373;padding-bottom:14px;border-bottom:1px solid #ececec}
+.toolkit-col ul{margin-top:16px;display:grid;gap:12px}
+.toolkit-col li{font:500 16px/1.4 Manrope,sans-serif;color:var(--ink)}
+.tools-row li img{width:22px;height:22px;border-radius:6px;object-fit:cover;flex:none}
+
 .about-bridge{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;padding-top:64px;border-top:1px solid #ececec}
 .about-bridge>:only-child{grid-column:1/-1}
 .bridge-card{display:flex;flex-direction:column;gap:8px;padding:32px;border-radius:24px;background:#f5f5f5;color:var(--ink);
@@ -440,7 +453,8 @@ main{position:relative;z-index:2;background:#fff}
   .about-sec h2{position:static;font-size:26px}
   .sec-lede{font-size:19px}
   .about-pillars{grid-template-columns:1fr}
-  .about-toolkit{grid-template-columns:1fr;gap:28px}
+  .about-toolkit,.about-toolkit-skills{grid-template-columns:1fr;gap:28px}
+  .tools-row{grid-template-columns:1fr;gap:12px}
   .about-bridge{grid-template-columns:1fr;padding-top:48px}
   .bridge-card{padding:24px}
   .bridge-card span{font-size:22px}

@@ -1,4 +1,11 @@
 import { useEffect, useRef } from 'react';
+import {
+  Lightbulb, Workflow, PenTool, Layers, Network, Boxes, Sparkles,
+  Search, MessagesSquare, FlaskConical, Map, Scale,
+  Landmark, HeartPulse, Bot, ShoppingCart, Smartphone,
+  Users, Puzzle, Eye, Presentation,
+  type LucideIcon,
+} from 'lucide-react';
 import { routeToPath, RouteSlug, SHOW_PLAYGROUND } from '../routes';
 
 interface AboutPageProps {
@@ -143,30 +150,93 @@ const EXPERIENCE: ExperienceEntry[] = [
   },
 ];
 
-const TOOLKIT = [
+const SKILLS: { group: string; items: { name: string; Icon: LucideIcon }[] }[] = [
   {
-    group: 'Core Craft',
+    group: 'Design',
     items: [
-      'End-to-End Product Design',
-      'Interaction & Micro-Motion',
-      'Design Systems & Auto Layout',
-      'High-Fidelity Prototyping',
-      'Information Architecture',
+      { name: 'Product Thinking', Icon: Lightbulb },
+      { name: 'End-to-End Flows', Icon: Workflow },
+      { name: 'UI & Visual Design', Icon: PenTool },
+      { name: 'Wireframes & Prototypes', Icon: Layers },
+      { name: 'Information Architecture', Icon: Network },
+      { name: 'Design Systems', Icon: Boxes },
+      { name: 'Motion & Illustration', Icon: Sparkles },
     ],
   },
   {
-    group: 'Tools',
-    items: ['Figma & FigJam', 'Framer', 'Maze & Usability Testing', 'Notion', 'HTML / CSS Fundamentals'],
+    group: 'Research',
+    items: [
+      { name: 'User Research', Icon: Search },
+      { name: 'Empathy & Exploratory Interviews', Icon: MessagesSquare },
+      { name: 'Usability Testing', Icon: FlaskConical },
+      { name: 'Journey Mapping', Icon: Map },
+      { name: 'Competitive Analysis', Icon: Scale },
+    ],
   },
   {
     group: 'Domains',
     items: [
-      'Healthcare',
-      'Fintech',
-      'Consumer Mobile Apps',
-      'Self-Assisted Loan Journey',
-      'Conversion & Funnel UX',
-      'Accessible Systems',
+      { name: 'Fintech', Icon: Landmark },
+      { name: 'Healthcare & Wellness', Icon: HeartPulse },
+      { name: 'AI & LLM Interfaces', Icon: Bot },
+      { name: 'E-commerce', Icon: ShoppingCart },
+      { name: 'Consumer Mobile Apps', Icon: Smartphone },
+    ],
+  },
+  {
+    group: 'Working Style',
+    items: [
+      { name: 'Cross-functional Collaboration', Icon: Users },
+      { name: 'Problem Solving', Icon: Puzzle },
+      { name: 'Attention to Detail', Icon: Eye },
+      { name: 'Stakeholder Storytelling', Icon: Presentation },
+    ],
+  },
+];
+
+const TOOLS: { group: string; items: { name: string; icon: string }[] }[] = [
+  {
+    group: 'UI & Prototyping',
+    items: [
+      { name: 'Figma', icon: 'figma.png' },
+      { name: 'FigJam', icon: 'figma.png' },
+      { name: 'Sketch', icon: 'sketch.png' },
+      { name: 'Framer', icon: 'framer.png' },
+    ],
+  },
+  {
+    group: 'Visual Design',
+    items: [
+      { name: 'Photoshop', icon: 'ps.png' },
+      { name: 'Illustrator', icon: 'illustrator.png' },
+      { name: 'InDesign', icon: 'indesign.png' },
+      { name: 'Lightroom', icon: 'lightroom.png' },
+    ],
+  },
+  {
+    group: 'Motion & 3D',
+    items: [
+      { name: 'After Effects', icon: 'after-effects.png' },
+      { name: 'Rive', icon: 'rive.jpg' },
+      { name: 'Jitter', icon: 'jitter.jpg' },
+      { name: 'Blender', icon: 'blender.png' },
+    ],
+  },
+  {
+    group: 'AI',
+    items: [
+      { name: 'Claude', icon: 'claude.jpg' },
+      { name: 'ChatGPT', icon: 'chatgpt.png' },
+      { name: 'Lovable', icon: 'lovable.webp' },
+      { name: 'Figma Make', icon: 'figma.png' },
+    ],
+  },
+  {
+    group: 'Collaboration',
+    items: [
+      { name: 'Jira', icon: 'jira.svg' },
+      { name: 'Miro', icon: 'miro.jpg' },
+      { name: 'Zeplin', icon: 'zeplin.jpg' },
     ],
   },
 ];
@@ -402,16 +472,41 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </ol>
         </section>
 
-        <section className="about-sec">
-          <h2>Craft &amp; Toolkit</h2>
+        <section className="about-sec" aria-labelledby="tools-skills-heading">
+          <h2 id="tools-skills-heading">Tools &amp; Skills</h2>
           <div className="sec-body sec-body-wide">
-            <div className="about-toolkit">
-              {TOOLKIT.map((col) => (
+            <div className="about-toolkit about-toolkit-skills">
+              {SKILLS.map((col) => (
                 <div key={col.group} className="toolkit-col">
                   <h3>{col.group}</h3>
                   <ul>
-                    {col.items.map((item) => (
-                      <li key={item}>{item}</li>
+                    {col.items.map(({ name, Icon }) => (
+                      <li key={name}>
+                        <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
+                        {name}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+            <div className="about-tools">
+              {TOOLS.map((row) => (
+                <div key={row.group} className="tools-row">
+                  <h3>{row.group}</h3>
+                  <ul role="list">
+                    {row.items.map((item) => (
+                      <li key={item.name}>
+                        <img
+                          src={`/assets/tools/${item.icon}`}
+                          alt=""
+                          width={22}
+                          height={22}
+                          loading="lazy"
+                          draggable={false}
+                        />
+                        {item.name}
+                      </li>
                     ))}
                   </ul>
                 </div>
