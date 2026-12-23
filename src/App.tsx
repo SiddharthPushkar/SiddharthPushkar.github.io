@@ -111,7 +111,7 @@ export default function App() {
       { threshold: 0.15 },
     );
 
-    document.querySelectorAll('.appear, .slide-x').forEach((el) => appear.observe(el));
+    document.querySelectorAll('.appear').forEach((el) => appear.observe(el));
     document.querySelectorAll<HTMLElement>('.reveal').forEach((el, i) => {
       el.style.transitionDelay = `${(i % 2) * 0.12}s`;
       io.observe(el);
@@ -124,28 +124,31 @@ export default function App() {
   }, [route]);
 
   const isCaseStudy = Boolean(CASE_STUDIES[route]);
+  const hasFooter = route !== 'playground';
 
   return (
     <>
       <CustomCursor />
       <Header currentRoute={route} onNavigate={navigate} />
 
-      {route === '' && (
-        <main>
-          <HeroCanvas onNavigate={navigate} />
-          <WorkGrid onNavigate={(slug) => navigate(slug)} />
-        </main>
-      )}
+      <div className={hasFooter ? 'page-stage' : undefined}>
+        {route === '' && (
+          <main>
+            <HeroCanvas onNavigate={navigate} />
+            <WorkGrid onNavigate={(slug) => navigate(slug)} />
+          </main>
+        )}
 
-      {route === 'playground' && <PlaygroundPage onNavigate={navigate} />}
+        {route === 'playground' && <PlaygroundPage onNavigate={navigate} />}
 
-      {route === 'about' && <AboutPage onNavigate={navigate} />}
+        {route === 'about' && <AboutPage onNavigate={navigate} />}
 
-      {isCaseStudy && <CaseStudyPage slug={route} onNavigate={navigate} />}
+        {isCaseStudy && <CaseStudyPage slug={route} onNavigate={navigate} />}
 
-      {route === '404' && <NotFoundPage onNavigate={navigate} />}
+        {route === '404' && <NotFoundPage onNavigate={navigate} />}
+      </div>
 
-      {route !== 'playground' && <Footer onNavigate={navigate} />}
+      {hasFooter && <Footer currentRoute={route} onNavigate={navigate} />}
     </>
   );
 }

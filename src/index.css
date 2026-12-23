@@ -254,9 +254,21 @@
 .reveal.in{opacity:1;transform:none}
 
 /* FOOTER — mirrors the Framer footer (Desktop / Tablet / Phone variants) */
-/* page content sits above the footer so the footer is uncovered from underneath as it rises (Framer: Content z 2, footer z 1) */
+/* the footer is pinned under the page, which slides off it, then shrinks back into a card and dims (Footer.tsx) */
+:root{--stage:#1e1e1e}
 main{position:relative;z-index:2;background:#fff}
-.footer{position:relative;z-index:1;overflow-x:clip;background:#1e1e1e;color:#fff;min-height:90vh;padding:80px;display:flex;flex-direction:column;gap:40px}
+.page-stage{background:var(--stage)}
+/* colours the area revealed when the scroll stretches past the end */
+.footer-near body{background:var(--stage)}
+.page-stage>main{overflow:clip;border-radius:0 0 32px 32px;transform-origin:50% calc(100% - 600px)}
+.footer-near .page-stage>main{transition:transform .7s var(--ease)}
+.footer-open .page-stage>main{transform:scale(.95)}
+/* dims with an overlay, since a see-through page would show the footer behind it */
+.page-stage>main::after{content:"";position:absolute;inset:0;z-index:20;background:var(--stage);opacity:0;pointer-events:none}
+.footer-near .page-stage>main::after{transition:opacity .7s var(--ease)}
+.footer-open .page-stage>main::after{opacity:.2}
+.footer.is-tall{position:relative}
+.footer{position:sticky;bottom:0;z-index:1;margin-top:-1px;overflow-x:clip;background:var(--stage);color:#fff;padding:80px;display:flex;flex-direction:column;gap:40px}
 .footer-top{flex:1 0 auto}
 .footer p,.footer h2{margin:0}
 .footer-top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;width:100%;max-width:1800px;margin:0 auto}
@@ -271,16 +283,17 @@ main{position:relative;z-index:2;background:#fff}
 .footer-right{flex:1 0 0;max-width:440px;display:flex;gap:24px}
 .footer-nav,.social{flex:1 0 0;display:flex;flex-direction:column;gap:16px}
 .footer-bottom{min-height:22px}
+/* kept shorter than the screen so the page card stays visible above it */
+@media (min-width:768px){
+  .contact-info{flex-direction:row}
+  .ci-item{flex:1 0 0}
+}
 /* footer page links: two stacked copies in a 22px window; hover slides to the second */
 .footer-nav .roll{display:flex;flex-direction:column;height:22px;font:500 18px/1.4 Manrope,sans-serif}
 .footer-nav .roll::after{position:static}
 .footer-nav .roll span,.footer-nav .roll::after{flex:none;transition:transform .45s var(--snap)}
 .footer-nav .roll:hover span,.footer-nav .roll:hover::after,
 .footer-nav .roll:focus-visible span,.footer-nav .roll:focus-visible::after{transform:translateY(-28.4px)}
-/* contact details slide in from the right (Framer: x 40 -> 0, 1.5s after .3s) */
-.slide-x{opacity:0;transform:translateX(40px);
-  transition:opacity 1.5s cubic-bezier(.35,0,0,1) .3s,transform 1.5s cubic-bezier(.35,0,0,1) .3s}
-.slide-x.in{opacity:1;transform:none}
 .arr{flex:none;display:inline-block;width:16px;height:16px;font-size:0;background:#fff;
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.667 1.583H4a.75.75 0 0 0 0 1.5h7.856L1.803 13.136a.75.75 0 1 0 1.061 1.061L12.917 4.144V12a.75.75 0 0 0 1.5 0V2.333a.75.75 0 0 0-.75-.75Z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M13.667 1.583H4a.75.75 0 0 0 0 1.5h7.856L1.803 13.136a.75.75 0 1 0 1.061 1.061L12.917 4.144V12a.75.75 0 0 0 1.5 0V2.333a.75.75 0 0 0-.75-.75Z'/%3E%3C/svg%3E") center/contain no-repeat}
 /* text fades and the arrow turns together; one rule so the arrow keeps its rotate transition */
@@ -288,15 +301,20 @@ main{position:relative;z-index:2;background:#fff}
 .arrow-link:hover>*,.arrow-link:focus-visible>*{opacity:.5}
 .arrow-link:hover .arr,.arrow-link:focus-visible .arr{rotate:45deg}
 @media (min-width:768px) and (max-width:1299.98px){
-  .footer{min-height:0;padding:64px}
+  .footer{padding:64px}
   .footer-top{flex-direction:column;gap:40px}
   .footer-left,.footer-right{flex:none;width:100%;max-width:none}
 }
 @media (max-width:767.98px){
-  .footer{min-height:0;padding:48px 24px}
+  .page-stage>main{border-radius:0 0 24px 24px}
+  .footer{padding:48px 24px}
   .footer-top{flex-direction:column;gap:40px}
   .footer-left{flex:none;width:100%;max-width:none;gap:12px}
-  .footer-right{flex:none;width:100%;max-width:none;flex-direction:column;gap:24px}
+  .footer-right{flex:none;width:100%;max-width:none;gap:24px}
+  .footer h2{font-size:40px}
+  .contact-info{gap:24px}
+  .ci-item{gap:6px}
+  .footer-bottom{display:none}
 }
 
 /* ABOUT PAGE — intro is a canvas (as on the home hero) with the photo as a selected frame;
@@ -468,7 +486,8 @@ main{position:relative;z-index:2;background:#fff}
 .case-dark{--case-bg:#1e1e1e;--case-ink:#f5f5f5;--case-text:#c9c9c9;--case-muted:#969696;--case-accent:#4fd1ae;
   --case-card:#2a2a2a;--case-line:#3a3a3a}
 .theme-dark .logo img{filter:invert(1) hue-rotate(180deg)}
-.theme-dark .footer{border-top:1px solid #333}
+/* dark case studies share the footer colour, so the stage goes darker to keep the card edge visible */
+.theme-dark{--stage:#0d0d0d}
 .case-hero.contain{max-width:720px;margin-inline:auto}
 /* screen-recording video: crop the letterboxing down to the phone */
 .case-fig.phone-video{width:min(100%,320px);margin-inline:auto}
@@ -792,7 +811,9 @@ a.bcard:hover .arr,a.bcard:focus-visible .arr{rotate:45deg}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation:none !important;transition:none !important}
-  .appear,.reveal,.slide-x{opacity:1;transform:none}
+  .appear,.reveal{opacity:1;transform:none}
+  .footer-open .page-stage>main{transform:none}
+  .footer-open .page-stage>main::after{opacity:0}
   .appear{transform:translate(var(--dx,0px),var(--dy,0px))}
 }
 
