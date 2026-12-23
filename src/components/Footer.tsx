@@ -174,7 +174,9 @@ export function Footer({ currentRoute, onNavigate }: FooterProps) {
             </ul>
           </div>
         </div>
-        <div className="footer-bottom"></div>
+        <div className="footer-bottom">
+          <p>© Siddharth Pushkar, Experience &amp; Product Designer</p>
+        </div>
       </footer>
     </>
   );

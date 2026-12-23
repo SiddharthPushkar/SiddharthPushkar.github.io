@@ -282,7 +282,7 @@ main{position:relative;z-index:2;background:#fff}
 .ci-link span,.social a span{flex:1}
 .footer-right{flex:1 0 0;max-width:440px;display:flex;gap:24px}
 .footer-nav,.social{flex:1 0 0;display:flex;flex-direction:column;gap:16px}
-.footer-bottom{min-height:22px}
+.footer-bottom{min-height:22px;font:500 14px/22px Manrope,sans-serif;color:rgba(255,255,255,.6)}
 /* kept shorter than the screen so the page card stays visible above it */
 @media (min-width:768px){
   .contact-info{flex-direction:row}
@@ -314,7 +314,6 @@ main{position:relative;z-index:2;background:#fff}
   .footer h2{font-size:40px}
   .contact-info{gap:24px}
   .ci-item{gap:6px}
-  .footer-bottom{display:none}
 }
 
 /* ABOUT PAGE — intro is a canvas (as on the home hero) with the photo as a selected frame;

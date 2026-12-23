@@ -22,7 +22,7 @@ const STATIC_META: Record<string, { title: string; desc: string }> = {
   },
   about: {
     title: 'About – Siddharth Pushkar, Product Designer',
-    desc: 'About Siddharth Pushkar, an experience designer from DTU (Delhi Technological University) designing simple, intuitive digital products.',
+    desc: 'About Siddharth Pushkar, a product designer working across healthcare, fintech and consumer apps. Previously at 1000XDev, SaveIN, Bobble AI and Atmana.',
   },
   '404': {
     title: 'Page not found – Siddharth Pushkar',
@@ -30,8 +30,15 @@ const STATIC_META: Record<string, { title: string; desc: string }> = {
   },
 };
 
-export default function App() {
-  const [route, setRoute] = useState<RouteSlug>(() => parseRoute(window.location.pathname));
+interface AppProps {
+  // Set only when pre-rendering at build time, where there is no window.
+  initialRoute?: RouteSlug;
+}
+
+export default function App({ initialRoute }: AppProps) {
+  const [route, setRoute] = useState<RouteSlug>(
+    () => initialRoute ?? parseRoute(window.location.pathname),
+  );
 
   const navigate = useCallback(
     (slug: RouteSlug, hash?: string) => {

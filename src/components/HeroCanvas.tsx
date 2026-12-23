@@ -556,7 +556,7 @@ export function HeroCanvas({ onNavigate }: HeroCanvasProps) {
         <img
           className="avatar appear"
           src="/assets/aistudio/Untitled_Artwork_1_421cb946.png"
-          alt="Illustration of Siddharth"
+          alt="Illustration of Siddharth Pushkar"
           width={118}
           height={120}
         />

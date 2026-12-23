@@ -2,7 +2,8 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {pathToFileURL} from 'url';
+import {build, defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
@@ -29,11 +30,12 @@ export default defineConfig(() => {
       },
       // GitHub Pages has no SPA rewrites: give every route its own HTML file
       // (keeps the old /about.html-style URLs working) plus a 404 fallback.
-      // Each file gets its page's SEO head tags from seo/<route>.html.
+      // Each file gets its page's SEO head tags from seo/<route>.html, and its
+      // content pre-rendered into #root so search engines can read it without JS.
       {
         name: 'static-route-pages',
         apply: 'build',
-        closeBundle(error?: Error): void {
+        async closeBundle(error?: Error): Promise<void> {
           if (error) {
             return;
           }
@@ -58,9 +60,38 @@ export default defineConfig(() => {
           if (!seoBlock.test(template)) {
             throw new Error('index.html is missing the seo:start/seo:end markers');
           }
+          const emptyRoot = '<div id="root"></div>';
+          if (!template.includes(emptyRoot)) {
+            throw new Error('index.html is missing the empty #root element');
+          }
+          const ssrDir = path.resolve(__dirname, 'node_modules/.prerender');
+          await build({
+            configFile: false,
+            root: __dirname,
+            logLevel: 'warn',
+            plugins: [react()],
+            build: {
+              ssr: path.resolve(__dirname, 'src/entry-server.tsx'),
+              outDir: ssrDir,
+              emptyOutDir: true,
+              copyPublicDir: false,
+              rollupOptions: {output: {entryFileNames: 'entry-server.mjs'}},
+            },
+          });
+          const entry = pathToFileURL(path.resolve(ssrDir, 'entry-server.mjs')).href;
+          const {render} = await import(`${entry}?t=${Date.now()}`);
+          // Playground is sized to the window and both pages are noindex.
+          const clientOnly = new Set(['playground', '404']);
           for (const route of ['index', ...routes]) {
             const seo = fs.readFileSync(path.resolve(__dirname, 'seo', `${route}.html`), 'utf8').trim();
-            const html = template.replace(seoBlock, () => seo);
+            let html = template.replace(seoBlock, () => seo);
+            if (!clientOnly.has(route)) {
+              const page = render(route === 'index' ? '' : route);
+              html = html.replace(emptyRoot, () => `<div id="root">${page.html}</div>`);
+              if (page.bodyClass) {
+                html = html.replace('<body>', () => `<body class="${page.bodyClass}">`);
+              }
+            }
             fs.writeFileSync(path.resolve(distDir, `${route}.html`), html);
           }
         },
