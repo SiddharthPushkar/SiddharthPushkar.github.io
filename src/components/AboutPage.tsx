@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useRef } from 'react';
 import {
   Lightbulb, Workflow, PenTool, Layers, Network, Boxes, Sparkles,
   Search, MessagesSquare, FlaskConical, Map, Scale,
@@ -12,31 +12,54 @@ interface AboutPageProps {
   onNavigate: (slug: RouteSlug, hash?: string) => void;
 }
 
-// Before/after results, drawn on one shared 0–40% scale so the ranges compare honestly.
-const RESULT_SCALE = 40;
-const RESULTS: { label: string; from: number; to: number; note: string }[] = [
-  { label: 'Blood test bookings', from: 5.4, to: 32, note: 'Employees who booked on welUp' },
-  { label: 'Doctor consultations', from: 6, to: 24, note: 'Booked through the new journey' },
-  { label: 'Loan conversion', from: 23, to: 28, note: 'Worth an extra ₹1 crore per month' },
-  { label: 'Support tickets', from: 35, to: 22, note: 'After adding self-service help' },
+const CAPABILITIES = [
+  {
+    num: '01',
+    title: 'Product & Business Alignment',
+    body: 'Partnering closely with product and business teams to translate customer problems and priorities into clear, end-to-end experiences.',
+  },
+  {
+    num: '02',
+    title: 'Research & Conversion Craft',
+    body: 'Collaborating with research and data to validate flows, spot drop-offs early, and craft self-assisted journeys that reduce friction.',
+  },
+  {
+    num: '03',
+    title: 'Scalable Design Systems',
+    body: 'Building and maintaining reusable components with auto layout so complex products stay fast, consistent, and maintainable.',
+  },
+  {
+    num: '04',
+    title: 'Prototyping & Engineering Handoff',
+    body: 'Running crisp stakeholder reviews with high-fidelity prototypes and working hand-in-hand with engineering to cover real-world edge cases.',
+  },
 ];
 
 const PRINCIPLES = [
   {
-    title: 'Start with the problem',
-    body: 'Before redesigning test bookings, I interviewed employees. 44% didn’t know they had the benefit, and only 12.5% finished booking.',
+    num: '01',
+    title: 'Start with the problem, never pixels.',
+    body: 'I dig into data, user behavior, and context to pinpoint the real friction before exploring solutions.',
   },
   {
-    title: 'Design the system, not the screen',
-    body: 'I led the full design of the Zenze focus app and built it on a scalable system of reusable components.',
+    num: '02',
+    title: 'Think in systems, not isolated screens.',
+    body: 'Every component and pattern should scale cleanly across flows instead of adding one-off UI debt.',
   },
   {
-    title: 'Plan for when things go wrong',
-    body: 'My booking flows cover failed payments, rescheduling and booking for a parent, not only the happy path.',
+    num: '03',
+    title: 'Design for conversion and long-term trust.',
+    body: 'Clarity beats cleverness—experiences should feel intuitive while measurably reducing drop-offs.',
   },
   {
-    title: 'Let evidence decide',
-    body: 'At Bobble AI, surveys and interviews shaped an interactive onboarding tutorial. Retention rose by 12%.',
+    num: '04',
+    title: 'Respect real-world usage & constraints.',
+    body: 'I balance user intent with technical and business realities so edge cases work as smoothly as the happy path.',
+  },
+  {
+    num: '05',
+    title: 'Ship, measure, and iterate continuously.',
+    body: 'Launch is the starting line—feedback, usability testing, and live metrics guide every refinement.',
   },
 ];
 
@@ -78,6 +101,12 @@ const EXPERIENCE: ExperienceEntry[] = [
     role: 'UI/UX Designer · Healthcare & lending fintech',
     summary:
       'Redesigned the blood test booking, doctor consultation and loan journeys across welUp and SaveIN, and built a self-assisted journey so users could solve problems without calling support.',
+    metrics: [
+      'Bookings 5.4% → 32%',
+      'Consultations 6% → 24%',
+      'Loan conversion 23% → 28% (+₹1 crore per month)',
+      'Support tickets 35% → 22%',
+    ],
     caseStudies: [
       { title: 'Full Body Test', route: 'full-body-test' },
       { title: 'AI Report Analysis', route: 'ai-report-analysis' },
@@ -214,23 +243,6 @@ const TOOLS: { group: string; items: { name: string; icon: string }[] }[] = [
 
 export function AboutPage({ onNavigate }: AboutPageProps) {
   const expTlRef = useRef<HTMLOListElement>(null);
-  const resultsRef = useRef<HTMLUListElement>(null);
-
-  // Draw the result ranges from "before" to "after" once, when they come into view.
-  useEffect(() => {
-    const list = resultsRef.current;
-    if (!list) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        list.classList.add('is-drawn');
-        observer.disconnect();
-      },
-      { threshold: 0.25 },
-    );
-    observer.observe(list);
-    return () => observer.disconnect();
-  }, []);
 
   // Fill the timeline line in orange as the reader scrolls past each role.
   useEffect(() => {
@@ -283,7 +295,6 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
   return (
     <main className="about">
       <section className="about-hero">
-        <h1 className="about-name">Siddharth Pushkar</h1>
         <div className="about-hero-inner">
           <div className="sel-frame">
             <div className="sel-move">
@@ -305,12 +316,15 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </div>
 
           <div className="about-intro">
-            <p className="about-lede">
-              I’m a product designer. I design products that cut through noise and actually work.
+            <p className="about-kicker">
+              <span>Experience &amp; Product Designer</span>
             </p>
-            <p className="about-sub">
-              Most things are overcomplicated. I like simplifying them, not by dumbing things down
-              but by thinking harder.
+            <p className="about-hello">Hi, I am</p>
+            <h1 className="about-name">Siddharth Pushkar</h1>
+            <p className="about-lede">
+              I design products that cut through noise and actually work. Most things are
+              overcomplicated. I like simplifying them—not by dumbing things down, but by thinking
+              harder.
             </p>
             <div className="about-actions">
               <a
@@ -334,70 +348,65 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
                 <i className="arr" aria-hidden="true"></i>
               </a>
             </div>
-            <dl className="about-facts">
-              <div>
-                <dt>Experience</dt>
-                <dd>3+ years, from startups to a founding team</dd>
-              </div>
-              <div>
-                <dt>Focus</dt>
-                <dd>Fintech, healthcare and consumer mobile</dd>
-              </div>
-              <div>
-                <dt>Education</dt>
-                <dd>B.Des in Interaction Design, DTU</dd>
-              </div>
-            </dl>
+          </div>
+        </div>
+
+        <div className="about-metrics" aria-label="Career snapshot">
+          <div className="about-metric">
+            <strong className="tabular-nums">3+ yrs</strong>
+            <span>Designing fintech, healthcare &amp; consumer mobile products</span>
+          </div>
+          <div className="about-metric">
+            <strong>B.Des, DTU</strong>
+            <span>Interaction Design, Delhi Technological University</span>
           </div>
         </div>
       </section>
 
       <div className="about-body">
-        <section className="about-results" aria-labelledby="results-heading">
-          <div className="results-head">
-            <h2 id="results-heading">What changed after launch</h2>
-            <p>
-              Four journeys I redesigned at SaveIN.{' '}
-              <a
-                href={routeToPath('full-body-test')}
-                onClick={(event) => {
-                  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                  event.preventDefault();
-                  onNavigate('full-body-test');
-                }}
-              >
-                Read the test booking case study
-              </a>
+        <section className="about-sec">
+          <h2>What I do</h2>
+          <div className="sec-body sec-body-wide">
+            <p className="sec-lede">
+              I design <strong>end-to-end product experiences</strong> in close partnership with
+              cross-functional teams to ship high-quality, production-ready features that solve real
+              user and business problems.
+            </p>
+            <div className="about-pillars">
+              {CAPABILITIES.map((cap) => (
+                <div key={cap.num} className="about-pillar">
+                  <span className="pillar-num tabular-nums">{cap.num}</span>
+                  <h3>{cap.title}</h3>
+                  <p>{cap.body}</p>
+                </div>
+              ))}
+            </div>
+            <p className="sec-close">
+              I focus on building <strong>simple, intuitive experiences for complex systems</strong>
+              , optimizing for <strong>conversion, usability, and long-term user trust</strong>.
             </p>
           </div>
-          <ul ref={resultsRef} className="results-list" role="list">
-            {RESULTS.map(({ label, from, to, note }) => {
-              const style = {
-                '--from': `${(from / RESULT_SCALE) * 100}%`,
-                '--to': `${(to / RESULT_SCALE) * 100}%`,
-                '--low': `${(Math.min(from, to) / RESULT_SCALE) * 100}%`,
-                '--span': `${(Math.abs(to - from) / RESULT_SCALE) * 100}%`,
-              } as CSSProperties;
-              return (
-                <li key={label} className={to < from ? 'result is-down' : 'result'} style={style}>
-                  <div className="result-text">
-                    <h3>{label}</h3>
-                    <p>{note}</p>
-                  </div>
-                  <p className="sr-only">
-                    From {from}% to {to}%
-                  </p>
-                  <div className="result-track" aria-hidden="true">
-                    <span className="result-range"></span>
-                    <span className="result-handle at-from"></span>
-                    <span className="result-handle at-to"></span>
-                    <span className="result-num at-from">{from}%</span>
-                    <span className="result-num at-to">{to}%</span>
+        </section>
+
+        <section className="about-sec">
+          <h2>How I approach design</h2>
+          <div className="sec-body sec-body-wide">
+            <p className="sec-lede">
+              I’m a <strong>problem-first product designer</strong> who focuses on simplifying
+              complex experiences while ensuring every decision drives real impact.
+            </p>
+            <ol className="about-principles">
+              {PRINCIPLES.map((p) => (
+                <li key={p.num} className="principle-row">
+                  <span className="principle-num tabular-nums">{p.num}</span>
+                  <div>
+                    <h3>{p.title}</h3>
+                    <p>{p.body}</p>
                   </div>
                 </li>
-              );
-            })}
-          </ul>
+              ))}
+            </ol>
+          </div>
         </section>
 
         <section className="about-sec" aria-labelledby="experience-heading">
@@ -463,21 +472,9 @@ export function AboutPage({ onNavigate }: AboutPageProps) {
           </ol>
         </section>
 
-        <section className="about-sec">
-          <h2>How I work</h2>
-          <ul className="about-principles" role="list">
-            {PRINCIPLES.map((p) => (
-              <li key={p.title}>
-                <h3>{p.title}</h3>
-                <p>{p.body}</p>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <section className="about-sec about-sec-full" aria-labelledby="tools-skills-heading">
+        <section className="about-sec" aria-labelledby="tools-skills-heading">
           <h2 id="tools-skills-heading">Tools &amp; Skills</h2>
-          <div>
+          <div className="sec-body sec-body-wide">
             <div className="about-toolkit about-toolkit-skills">
               {SKILLS.map((col) => (
                 <div key={col.group} className="toolkit-col">
